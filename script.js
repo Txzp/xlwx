@@ -5,7 +5,8 @@
        CONFIG — edit your stuff here
     ════════════════════════════════════════════════ */
     const DISCORD_ID = '303188562168250369';
-    const TYPED_TEXT = 'developer | creator';
+    /* Put the AirFlex bot invite link here (the "Add bot" button) */
+    const AIRFLEX_INVITE = 'https://airflex.fun/';
 
     /* Works: badge = live | ended | sold | removed. link is optional. */
     const WORKS = [
@@ -148,75 +149,6 @@
         if (el) { el.dataset.count = n; el.textContent = n; }
     });
 
-    /* ════════════════ Lightning ════════════════ */
-    const canvas = $('#bgCanvas');
-    const ctx = canvas && canvas.getContext('2d');
-    if (ctx && !reduceMotion) {
-        const INTERVAL = 1300, LIFE = 560;
-        let W = 0, H = 0;
-        const resize = () => {
-            const dpr = Math.min(devicePixelRatio || 1, 2);
-            W = innerWidth; H = innerHeight;
-            canvas.width = W * dpr; canvas.height = H * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resize();
-        addEventListener('resize', resize);
-
-        const makePath = (x1, y1, x2, y2, spread) => {
-            let pts = [[x1, y1], [x2, y2]];
-            for (let d = spread; d > 3; d /= 2) {
-                const next = [pts[0]];
-                for (let i = 1; i < pts.length; i++) {
-                    const a = pts[i - 1], b = pts[i];
-                    next.push([(a[0] + b[0]) / 2 + (Math.random() - .5) * d, (a[1] + b[1]) / 2 + (Math.random() - .5) * d * .3], b);
-                }
-                pts = next;
-            }
-            return pts;
-        };
-        const bolts = [];
-        let lastX = -1;
-        const strike = now => {
-            let x;
-            do { x = W * (.08 + Math.random() * .84); } while (lastX >= 0 && Math.abs(x - lastX) < W * .22);
-            lastX = x;
-            const main = makePath(x, -10, x + (Math.random() - .5) * W * .12, H * (.55 + Math.random() * .4), H * .2);
-            const branches = [];
-            for (let i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) {
-                const p = main[Math.floor(main.length * (.2 + Math.random() * .55))];
-                const dir = Math.random() < .5 ? -1 : 1, len = H * (.12 + Math.random() * .22);
-                branches.push(makePath(p[0], p[1], p[0] + dir * len * (.5 + Math.random() * .6), p[1] + len, len * .5));
-            }
-            bolts.push({ main, branches, born: now });
-        };
-        const stroke = (pts, w, c) => {
-            ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-            ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
-        };
-        let lastStrike = -INTERVAL;
-        (function loop(now) {
-            if (now - lastStrike >= INTERVAL) { lastStrike = now; strike(now); }
-            ctx.clearRect(0, 0, W, H);
-            ctx.lineJoin = ctx.lineCap = 'round';
-            for (let i = bolts.length - 1; i >= 0; i--) {
-                const b = bolts[i], age = now - b.born;
-                if (age > LIFE) { bolts.splice(i, 1); continue; }
-                let a = Math.pow(1 - age / LIFE, 1.5);
-                if (age > 110 && age < 170) a *= .4;
-                ctx.fillStyle = `rgba(220,225,240,${.04 * a})`; ctx.fillRect(0, 0, W, H);
-                ctx.shadowColor = `rgba(220,225,255,${a})`; ctx.shadowBlur = 22;
-                stroke(b.main, 6, `rgba(200,210,235,${.22 * a})`);
-                stroke(b.main, 2.2, `rgba(235,240,255,${.9 * a})`);
-                stroke(b.main, 1, `rgba(255,255,255,${a})`);
-                b.branches.forEach(br => { stroke(br, 3, `rgba(200,210,235,${.18 * a})`); stroke(br, 1.1, `rgba(240,244,255,${.8 * a})`); });
-                ctx.shadowBlur = 0;
-            }
-            requestAnimationFrame(loop);
-        })(performance.now());
-    }
-
     /* ════════════════ Audio + player ════════════════ */
     const audio = $('#bgAudio');
     const musicIcon = $('#musicIcon'), playIcon = $('#playIcon'), playBtn = $('#playBtn');
@@ -306,23 +238,10 @@
         overlay.classList.add('gone');
         play();
         countUp();
-        setTimeout(typeLoop, 600);
     };
     overlay.addEventListener('click', enter);
     overlay.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
     overlay.focus();
-
-    /* ════════════════ Typewriter ════════════════ */
-    const typedEl = $('#devTyped');
-    let ti = 0, deleting = false;
-    function typeLoop() {
-        if (reduceMotion) { typedEl.textContent = TYPED_TEXT; return; }
-        ti += deleting ? -1 : 1;
-        typedEl.textContent = TYPED_TEXT.slice(0, ti);
-        if (!deleting && ti >= TYPED_TEXT.length) { deleting = true; return setTimeout(typeLoop, 2600); }
-        if (deleting && ti <= 0) { deleting = false; return setTimeout(typeLoop, 600); }
-        setTimeout(typeLoop, deleting ? 45 : 90);
-    }
 
     /* ════════════════ Count up ════════════════ */
     function countUp() {
@@ -363,10 +282,6 @@
     }), { root: wrapper, rootMargin: '-45% 0px -45% 0px' });
     sections.forEach(s => dotIO.observe(s));
 
-    /* Pause the background video when the tab is hidden */
-    const bgVideo = $('#bgVideo');
-    document.addEventListener('visibilitychange', () => { document.hidden ? bgVideo.pause() : bgVideo.play().catch(() => {}); });
-
     /* ════════════════ Discord RPC (Lanyard, live over WebSocket) ════════════════ */
     const VERB = { 0: 'Playing', 1: 'Streaming', 2: 'Listening to', 3: 'Watching', 5: 'Competing in' };
     const STATUS_TEXT = { online: 'online', idle: 'idle', dnd: 'do not disturb', offline: 'offline' };
@@ -401,41 +316,111 @@
         $('#rpcBadges').innerHTML = list.map(([name, id]) => `<img src="${BADGE_ICON(id)}" alt="${esc(name)}" title="${esc(name)}" loading="lazy">`).join('');
     }
 
+    const CDN = 'https://cdn.discordapp.com/';
+    const ICON = { 0: 'fas fa-gamepad', 1: 'fas fa-video', 2: 'fas fa-headphones', 3: 'fas fa-tv', 5: 'fas fa-trophy' };
+    const avatarUrl = u => u.avatar
+        ? `${CDN}avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}?size=256`
+        : `${CDN}embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
+    const decoUrl = u => { const a = u.avatar_decoration_data && u.avatar_decoration_data.asset; return a ? `${CDN}avatar-decoration-presets/${a}.png?size=160` : null; };
+    const fmtT = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+    $('#addBot').href = AIRFLEX_INVITE;
+
+    /* Spotify progress bar (ticks every second from Lanyard's timestamps) */
+    let spot = null;
+    function tickSpotify() {
+        if (!spot) return;
+        const now = Date.now(), p = Math.min(1, Math.max(0, (now - spot.start) / (spot.end - spot.start)));
+        $('#actFill').style.width = (p * 100) + '%';
+        $('#actCur').textContent = fmtT(Math.min(now, spot.end) - spot.start);
+    }
+    setInterval(tickSpotify, 1000);
+
     function renderPresence(d) {
         if (!d) return;
+        const u = d.discord_user || {};
         const status = d.discord_status || 'offline';
         const dot = $('#rpcDot');
         dot.className = 'rpc-dot ' + status;
         dot.title = STATUS_TEXT[status] || status;
-        const u = d.discord_user || {};
         renderBadges(u);
 
+        /* avatar, decoration, display name, username */
+        if (u.id) $('#pcAv').src = avatarUrl(u);
+        const deco = decoUrl(u), decoEl = $('#pcDeco');
+        decoEl.hidden = !deco;
+        if (deco) decoEl.src = deco;
+        $('#pcName').textContent = u.global_name || u.username || 'k940';
+        $('#pcUser').textContent = '@' + (u.username || 'k940');
+
+        /* custom status (emoji + text), or the presence label */
         const acts = d.activities || [];
-        const act = acts.find(a => a.type !== 4);
         const custom = acts.find(a => a.type === 4);
-        const actEl = $('#rpcAct'), detEl = $('#rpcDetail');
-        const wrap = $('#rpcArtWrap'), art = $('#rpcArt'), small = $('#rpcArtSmall');
+        let st = '';
+        if (custom && custom.emoji) {
+            st += custom.emoji.id
+                ? `<img src="${CDN}emojis/${custom.emoji.id}.${custom.emoji.animated ? 'gif' : 'png'}?size=32" alt="">`
+                : `<span>${esc(custom.emoji.name || '')}</span>`;
+        }
+        const text = custom && custom.state ? custom.state : (custom && custom.emoji ? '' : (STATUS_TEXT[status] || status));
+        if (text) st += `<span>${esc(text)}</span>`;
+        $('#pcStatus').innerHTML = st;
+
+        /* activity mini card */
+        const act = acts.find(a => a.type !== 4);
+        const card = $('#actCard'), head = $('#actHead'), icon = $('#actIcon'), title = $('#actTitle'), sub = $('#actSub');
+        const wrap = $('#actArtWrap'), art = $('#actArt'), small = $('#actArtSmall'), prog = $('#actProg');
         let big = null, smallSrc = null;
+        spot = null; prog.hidden = true; card.classList.remove('idle');
 
         if (d.listening_to_spotify && d.spotify) {
-            actEl.innerHTML = `<span class="rpc-verb">Listening to</span> ${esc(d.spotify.song)}`;
-            detEl.textContent = 'by ' + d.spotify.artist;
-            big = d.spotify.album_art_url;
+            const sp = d.spotify;
+            icon.className = 'fab fa-spotify';
+            head.textContent = 'Listening to Spotify';
+            title.textContent = sp.song;
+            sub.textContent = String(sp.artist || '').replace(/;\s*/g, ', ');
+            big = sp.album_art_url;
+            if (sp.timestamps && sp.timestamps.start && sp.timestamps.end) {
+                spot = sp.timestamps;
+                $('#actEnd').textContent = fmtT(spot.end - spot.start);
+                prog.hidden = false;
+                tickSpotify();
+            }
         } else if (act) {
-            actEl.innerHTML = `<span class="rpc-verb">${VERB[act.type] || 'Playing'}</span> ${esc(act.name)}`;
-            detEl.textContent = [act.details, act.state].filter(Boolean).join(' · ');
+            icon.className = ICON[act.type] || 'fas fa-gamepad';
+            head.textContent = `${VERB[act.type] || 'Playing'} ${act.name}`;
+            title.textContent = act.details || act.name;
+            sub.textContent = act.state || '';
             big = assetUrl(act.application_id, act.assets && act.assets.large_image);
             smallSrc = assetUrl(act.application_id, act.assets && act.assets.small_image);
         } else {
-            actEl.innerHTML = custom && custom.state
-                ? esc(custom.state)
-                : `<span class="rpc-verb">${esc(STATUS_TEXT[status] || status)}</span> on discord`;
-            detEl.textContent = '';
+            icon.className = 'fab fa-discord';
+            head.textContent = 'No activity';
+            title.textContent = 'Nothing playing';
+            sub.textContent = '';
+            card.classList.add('idle');
         }
         wrap.hidden = !big;
         if (big) art.src = big;
         small.hidden = !smallSrc;
         if (smallSrc) small.src = smallSrc;
+    }
+
+    /* ════════════════ 3D tilt (hero card) ════════════════ */
+    const stage = $('#stage'), pcard = $('#pcard');
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+        let raf = 0;
+        stage.addEventListener('pointerenter', () => stage.classList.add('hot'));
+        stage.addEventListener('pointermove', e => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                const r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+                pcard.style.setProperty('--mx', (px * 100) + '%');
+                pcard.style.setProperty('--my', (py * 100) + '%');
+                pcard.style.transform = `rotateX(${((.5 - py) * 14).toFixed(2)}deg) rotateY(${((px - .5) * 14).toFixed(2)}deg)`;
+            });
+        });
+        stage.addEventListener('pointerleave', () => { stage.classList.remove('hot'); pcard.style.transform = ''; });
     }
 
     (function presence() {

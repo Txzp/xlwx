@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>angel</title>
-    <meta name="description" content="angel — developer | creator. Discord bots, AI tools, security tools and more.">
+    <meta name="description" content="angel — Discord bots, AI tools, security tools and more.">
     <meta property="og:title" content="angel">
-    <meta property="og:description" content="developer | creator — Discord bots, AI tools, security tools and more.">
+    <meta property="og:description" content="Discord bots, AI tools, security tools and more.">
     <meta property="og:image" content="/avatar.jpg">
-    <meta name="theme-color" content="#18181b">
+    <meta name="theme-color" content="#000000">
     <link rel="icon" href="/favicon.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,15 +18,7 @@
 </head>
 <body>
 
-    <!-- ═══ Background: gray video + lightning + grain ═══ -->
-    <div class="bg" aria-hidden="true">
-        <video class="bg-video" id="bgVideo" src="/bg.mp4" poster="/bg-poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
-        <div class="bg-shade"></div>
-    </div>
-    <canvas id="bgCanvas" aria-hidden="true"></canvas>
-    <div class="grain" aria-hidden="true"></div>
-
-    <audio id="bgAudio" loop preload="none" src="/music.m4a"></audio>
+    <audio id="bgAudio" loop preload="none" src="/music.mp3"></audio>
 
     <!-- ═══ Enter screen ═══ -->
     <div id="enterOverlay" role="button" tabindex="0" aria-label="Click to enter">
@@ -68,30 +60,47 @@
 
         <!-- ═══ 1 — HOME ═══ -->
         <section class="section hero" id="home">
-            <div class="hero-card">
-                <a class="rpc" id="rpc" href="https://discord.com/users/303188562168250369" target="_blank" rel="noopener noreferrer" aria-label="angel on Discord">
-                    <div class="rpc-avatar">
-                        <img src="/avatar.jpg" alt="angel" draggable="false">
-                        <span class="rpc-dot" id="rpcDot" title="offline"></span>
-                    </div>
-                    <div class="rpc-info">
-                        <h1 class="rpc-name serif">angel</h1>
-                        <p class="rpc-user">@k940 <span class="rpc-badges" id="rpcBadges"></span></p>
-                        <p class="rpc-act" id="rpcAct"><span class="rpc-verb">on</span> discord</p>
-                        <p class="rpc-detail" id="rpcDetail"></p>
-                    </div>
-                    <div class="rpc-art" id="rpcArtWrap" hidden><img id="rpcArt" alt=""><img id="rpcArtSmall" class="rpc-art-small" alt="" hidden></div>
-                    <i class="fab fa-discord rpc-logo" id="rpcLogo"></i>
-                </a>
+            <div class="stage" id="stage">
+                <article class="pcard" id="pcard">
+                    <span class="pc-glare" aria-hidden="true"></span>
+                    <a class="pc-head" href="https://discord.com/users/303188562168250369" target="_blank" rel="noopener noreferrer" aria-label="Discord profile">
+                        <div class="pc-avatar">
+                            <img class="pc-av" id="pcAv" src="/avatar.jpg" alt="" draggable="false">
+                            <img class="pc-deco" id="pcDeco" alt="" hidden draggable="false">
+                            <span class="rpc-dot" id="rpcDot" title="offline"></span>
+                        </div>
+                        <div class="pc-id">
+                            <div class="pc-name-row">
+                                <h1 class="pc-name serif" id="pcName">zk</h1>
+                                <span class="rpc-badges" id="rpcBadges"></span>
+                            </div>
+                            <p class="pc-user" id="pcUser">@k940</p>
+                            <p class="pc-status" id="pcStatus"><span>offline</span></p>
+                        </div>
+                    </a>
 
-                <p class="typed"><span id="devTyped"></span><span class="caret">|</span></p>
-                <div class="hero-pills">
-                    <span class="pill"><i class="fab fa-python"></i> Python</span>
-                    <span class="pill"><i class="fas fa-code"></i> VS Code</span>
-                    <span class="pill"><i class="fab fa-discord"></i> Discord bots</span>
-                    <span class="pill"><i class="fas fa-shield-halved"></i> Security</span>
-                    <span class="pill"><i class="fas fa-robot"></i> AI tools</span>
-                </div>
+                    <div class="pc-minis">
+                        <div class="mini act" id="actCard">
+                            <p class="mini-head"><i class="fab fa-discord" id="actIcon"></i><span id="actHead">No activity</span></p>
+                            <div class="act-body">
+                                <div class="act-art" id="actArtWrap" hidden><img id="actArt" alt=""><img id="actArtSmall" class="small" alt="" hidden></div>
+                                <div class="act-text">
+                                    <p class="act-title" id="actTitle">Nothing playing</p>
+                                    <p class="act-sub" id="actSub"></p>
+                                </div>
+                            </div>
+                            <div class="act-prog" id="actProg" hidden><span id="actCur">00:00</span><div class="bar"><i id="actFill"></i></div><span id="actEnd">00:00</span></div>
+                        </div>
+
+                        <div class="mini flex">
+                            <a class="flex-top" href="https://airflex.fun/" target="_blank" rel="noopener noreferrer">
+                                <img class="flex-logo" src="/airflex.png" alt="AirFlex logo" width="52" height="52">
+                                <div><p class="flex-title">AirFlex</p><p class="flex-sub">Rate your profile</p></div>
+                            </a>
+                            <a class="flex-btn" id="addBot" href="https://airflex.fun/" target="_blank" rel="noopener noreferrer"><i class="fas fa-plus"></i>Add bot</a>
+                        </div>
+                    </div>
+                </article>
             </div>
             <button class="scroll-more" data-go="1">Scroll for more<i class="fas fa-arrow-down"></i></button>
         </section>
@@ -100,10 +109,10 @@
         <section class="section" id="music">
             <div class="player glass reveal">
                 <div class="player-top">
-                    <div class="cover"><video src="/cover.mp4" muted loop playsinline autoplay preload="metadata"></video></div>
+                    <div class="cover"><img src="/avatar.jpg" alt="" draggable="false"></div>
                     <div class="track">
-                        <p class="track-name serif">The Days (NOTION Remix) — Slowed</p>
-                        <p class="track-artist">Chrystal, NOTION</p>
+                        <p class="track-name serif">Dark Knight (Sped Up)</p>
+                        <p class="track-artist">Dummo</p>
                         <div class="progress-row">
                             <span id="tCur">0:00</span>
                             <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
@@ -126,10 +135,9 @@
         <section class="section" id="about">
             <div class="col">
                 <h2 class="sec-title serif reveal">about me</h2>
-                <div class="glass bio reveal">
-                    <p>hi, i'm <i>angel</i> — a developer who turns ideas into real projects.</p>
-                    <p>i build software, tools and digital experiences with a focus on <b>functionality</b> and <b>performance</b>.</p>
-                    <p>mostly <b>discord bots</b>, <b>ai tools</b> and <b>security</b> stuff.</p>
+                <div class="bio-plain reveal">
+                    <p>hi, i'm <b>angel</b>.</p>
+                    <p>i build <b>discord bots</b>,<br><b>ai tools</b> and <b>security</b> software.</p>
                 </div>
 
                 <div class="glass stat-card reveal">
