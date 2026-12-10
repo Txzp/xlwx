@@ -336,7 +336,8 @@
     setInterval(tickSpotify, 1000);
 
     function renderPresence(d) {
-        if (!d) return;
+        /* Lanyard sends an empty state when the user isn't monitored: keep the static card */
+        if (!d || !d.discord_user) return;
         const u = d.discord_user || {};
         const status = d.discord_status || 'offline';
         const dot = $('#rpcDot');
