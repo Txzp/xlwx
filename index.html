@@ -36,9 +36,8 @@
 
     <nav class="scroll-dots" id="scrollDots" aria-label="Sections">
         <button class="scroll-dot active" data-section="0" aria-label="Home"></button>
-        <button class="scroll-dot" data-section="1" aria-label="Music"></button>
-        <button class="scroll-dot" data-section="2" aria-label="About me"></button>
-        <button class="scroll-dot" data-section="3" aria-label="Works"></button>
+        <button class="scroll-dot" data-section="1" aria-label="About me"></button>
+        <button class="scroll-dot" data-section="2" aria-label="Works"></button>
     </nav>
 
     <div class="corner-bl">
@@ -60,7 +59,7 @@
 
         <!-- ═══ 1 — HOME ═══ -->
         <section class="section hero" id="home">
-            <div class="stage" id="stage">
+            <div class="stage reveal" id="stage">
                 <article class="pcard" id="pcard">
                     <span class="pc-glare" aria-hidden="true"></span>
                     <a class="pc-head" href="https://discord.com/users/303188562168250369" target="_blank" rel="noopener noreferrer" aria-label="Discord profile">
@@ -105,33 +104,7 @@
             <button class="scroll-more" data-go="1">Scroll for more<i class="fas fa-arrow-down"></i></button>
         </section>
 
-        <!-- ═══ 2 — MUSIC ═══ -->
-        <section class="section" id="music">
-            <div class="player glass reveal">
-                <div class="player-top">
-                    <div class="cover"><img src="/avatar.jpg" alt="" draggable="false"></div>
-                    <div class="track">
-                        <p class="track-name serif">Dark Knight (Sped Up)</p>
-                        <p class="track-artist">Dummo</p>
-                        <div class="progress-row">
-                            <span id="tCur">0:00</span>
-                            <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
-                            <span id="tDur">0:00</span>
-                        </div>
-                    </div>
-                    <div class="controls">
-                        <button class="ctrl" id="prevBtn" aria-label="Restart"><i class="fas fa-backward-step"></i></button>
-                        <button class="ctrl big" id="playBtn" aria-label="Play"><i class="fas fa-play" id="playIcon"></i></button>
-                        <button class="ctrl" id="nextBtn" aria-label="Skip 10 seconds"><i class="fas fa-forward-step"></i></button>
-                    </div>
-                </div>
-                <canvas id="viz" aria-hidden="true"></canvas>
-                <p class="player-quote serif"><i>turning ideas into real projects</i></p>
-            </div>
-            <button class="scroll-more" data-go="2">Scroll for more<i class="fas fa-arrow-down"></i></button>
-        </section>
-
-        <!-- ═══ 3 — ABOUT ME ═══ -->
+        <!-- ═══ 2 — ABOUT ME ═══ -->
         <section class="section" id="about">
             <div class="col">
                 <h2 class="sec-title serif reveal">about me</h2>
@@ -141,6 +114,11 @@
                 </div>
 
                 <div class="glass stat-card reveal">
+                    <svg class="orbit" aria-hidden="true" focusable="false">
+                        <rect width="100%" height="100%" rx="22" pathLength="100"/>
+                        <rect width="100%" height="100%" rx="22" pathLength="100"/>
+                        <rect width="100%" height="100%" rx="22" pathLength="100"/>
+                    </svg>
                     <div class="stat"><b data-count="13" id="statProjects">13</b><span>projects</span></div>
                     <div class="stat"><b data-count="4" id="statLive">4</b><span>live</span></div>
                     <div class="stat"><b>8.1k</b><span>downloads</span></div>
@@ -171,7 +149,7 @@
                     <span class="pill"><i class="fas fa-code"></i>Dev-C++</span>
                 </div>
             </div>
-            <button class="scroll-more" data-go="3">Scroll for more<i class="fas fa-arrow-down"></i></button>
+            <button class="scroll-more" data-go="2">Scroll for more<i class="fas fa-arrow-down"></i></button>
         </section>
 
         <!-- ═══ 4 — WORKS ═══ -->

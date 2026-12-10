@@ -16,7 +16,7 @@
         { title: 'AirFlex', kind: 'Discord Bot', badge: 'live', label: 'Live', icon: 'fas fa-star',
           desc: 'Rates your Discord profile: username (2c / 4c / OG), badges and avatar, with a live preview and a final score from 0 to 10.',
           tags: ['JavaScript', 'Node.js', 'discord.js', 'Canvas'], link: { url: 'https://www.airflex.fun/', text: 'Visit', icon: 'fas fa-arrow-up-right-from-square' } },
-        { title: 'AirProtect', kind: 'Discord Bot', badge: 'live', label: 'Live', icon: 'fas fa-shield-halved',
+        { title: 'AirProtect', kind: 'Discord Bot', badge: 'private', label: 'No Public', icon: 'fas fa-shield-halved',
           desc: 'An all-in-one bot built to protect one specific server, 0km: anti-raid, welcome messages, boosts, commands, tickets and logs.',
           tags: ['JavaScript', 'Node.js', 'discord.js'] },
         { title: 'zlarp Luxury Clip Pack', kind: 'Public App', badge: 'live', label: 'Live', icon: 'fas fa-film',
@@ -149,86 +149,15 @@
         if (el) { el.dataset.count = n; el.textContent = n; }
     });
 
-    /* ════════════════ Audio + player ════════════════ */
-    const audio = $('#bgAudio');
-    const musicIcon = $('#musicIcon'), playIcon = $('#playIcon'), playBtn = $('#playBtn');
-    const seek = $('#seek'), tCur = $('#tCur'), tDur = $('#tDur');
+    /* ════════════════ Background music (corner button) ════════════════ */
+    const audio = $('#bgAudio'), musicIcon = $('#musicIcon');
     audio.volume = .25;
-    const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
-    const syncIcons = () => {
-        const on = !audio.paused;
-        musicIcon.className = on ? 'fas fa-volume-high' : 'fas fa-volume-xmark';
-        playIcon.className = on ? 'fas fa-pause' : 'fas fa-play';
-        playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    };
-    const play = () => { setupAnalyser(); audio.play().catch(() => {}); };
+    const syncIcons = () => { musicIcon.className = audio.paused ? 'fas fa-volume-xmark' : 'fas fa-volume-high'; };
+    const play = () => audio.play().catch(() => {});
     const toggle = () => audio.paused ? play() : audio.pause();
     audio.addEventListener('play', syncIcons);
     audio.addEventListener('pause', syncIcons);
-    audio.addEventListener('loadedmetadata', () => { tDur.textContent = fmt(audio.duration); });
-    audio.addEventListener('timeupdate', () => {
-        if (!audio.duration) return;
-        const p = audio.currentTime / audio.duration;
-        if (!seek.matches(':active')) seek.value = p * 1000;
-        seek.style.setProperty('--p', (p * 100) + '%');
-        tCur.textContent = fmt(audio.currentTime);
-    });
-    seek.addEventListener('input', () => {
-        if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
-        seek.style.setProperty('--p', (seek.value / 10) + '%');
-    });
     $('#musicToggle').addEventListener('click', toggle);
-    playBtn.addEventListener('click', toggle);
-    $('#prevBtn').addEventListener('click', () => { audio.currentTime = 0; });
-    $('#nextBtn').addEventListener('click', () => { audio.currentTime = Math.min((audio.duration || 0) - .5, audio.currentTime + 10); });
-
-    /* Visualizer: real frequency bars while playing, a calm wave when paused */
-    let analyser = null, freq = null;
-    function setupAnalyser() {
-        if (analyser) return;
-        try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            const ac = new AC();
-            const src = ac.createMediaElementSource(audio);
-            analyser = ac.createAnalyser();
-            analyser.fftSize = 256;
-            analyser.smoothingTimeConstant = .82;
-            src.connect(analyser); analyser.connect(ac.destination);
-            freq = new Uint8Array(analyser.frequencyBinCount);
-            audio.addEventListener('play', () => ac.state === 'suspended' && ac.resume());
-        } catch (e) { analyser = null; }
-    }
-    const viz = $('#viz'), vctx = viz.getContext('2d');
-    let vizVisible = false;
-    new IntersectionObserver(([e]) => { vizVisible = e.isIntersecting; }).observe(viz);
-    (function drawViz(t) {
-        requestAnimationFrame(drawViz);
-        if (!vizVisible) return;
-        const dpr = Math.min(devicePixelRatio || 1, 2), w = viz.clientWidth, h = viz.clientHeight;
-        if (viz.width !== w * dpr || viz.height !== h * dpr) { viz.width = w * dpr; viz.height = h * dpr; }
-        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        vctx.clearRect(0, 0, w, h);
-        const bars = Math.max(24, Math.floor(w / 14)), gap = 4, bw = (w - gap * (bars - 1)) / bars;
-        const live = analyser && !audio.paused;
-        if (live) analyser.getByteFrequencyData(freq);
-        for (let i = 0; i < bars; i++) {
-            let v;
-            if (live) {
-                const idx = Math.floor(Math.pow(i / bars, 1.3) * freq.length * .62);
-                v = freq[idx] / 255;
-            } else {
-                v = .08 + .06 * Math.sin(t / 900 + i * .35) + .04 * Math.sin(t / 500 + i * .9);
-            }
-            const bh = Math.max(3, v * h * .92);
-            const x = i * (bw + gap), y = (h - bh) / 2;
-            const g = vctx.createLinearGradient(0, y, 0, y + bh);
-            g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(.5, `rgba(255,255,255,${.35 + v * .6})`); g.addColorStop(1, 'rgba(255,255,255,.08)');
-            vctx.fillStyle = g;
-            vctx.beginPath();
-            vctx.roundRect ? vctx.roundRect(x, y, bw, bh, bw / 2) : vctx.rect(x, y, bw, bh);
-            vctx.fill();
-        }
-    })(0);
 
     /* ════════════════ Enter screen ════════════════ */
     const overlay = $('#enterOverlay');
@@ -272,10 +201,11 @@
     $$('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
     dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.section)));
 
-    const revealIO = new IntersectionObserver(es => es.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); }
-    }), { root: wrapper, threshold: .12 });
-    $$('.reveal').forEach(el => revealIO.observe(el));
+    /* blocks of a section animate in again every time it scrolls into view */
+    sections.forEach(sec => $$('.reveal', sec).forEach((el, i) => el.style.setProperty('--i', i)));
+    const viewIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in-view', e.isIntersecting)),
+        { root: wrapper, rootMargin: '-30% 0px -30% 0px' });
+    sections.forEach(sec => viewIO.observe(sec));
 
     const dotIO = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting) { const i = sections.indexOf(e.target); dots.forEach((d, j) => d.classList.toggle('active', i === j)); }
