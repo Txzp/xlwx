@@ -135,9 +135,18 @@
             grid.addEventListener('pointermove', e => {
                 const card = e.target.closest('.work');
                 if (!card) return;
-                const r = card.getBoundingClientRect();
+                const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
                 card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
                 card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+                if (reduceMotion) return;
+                card.classList.add('hot');
+                card.style.transform = `perspective(900px) rotateX(${((.5 - py) * 13).toFixed(2)}deg) rotateY(${((px - .5) * 16).toFixed(2)}deg) translateY(-6px) scale(1.015)`;
+            });
+            grid.addEventListener('pointerout', e => {
+                const card = e.target.closest('.work');
+                if (!card || card.contains(e.relatedTarget)) return;
+                card.classList.remove('hot');
+                card.style.transform = '';
             });
         }
     }
@@ -265,6 +274,25 @@
     }
     setInterval(tickSpotify, 1000);
 
+    /* Virginia Beach clock: shown in the activity card when there is nothing to show */
+    const TZ = 'America/New_York';
+    const fTime = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+    const fZone = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'long' });
+    let clockMode = true;
+    function tickClock() {
+        if (!clockMode) return;
+        const d = new Date(), z = fZone.formatToParts(d).find(p => p.type === 'timeZoneName');
+        $('#actTitle').textContent = fTime.format(d);
+        $('#actSub').textContent = z ? z.value : 'Eastern Time';
+    }
+    function setClock(on) {
+        clockMode = on;
+        $('#actCard').classList.toggle('clock', on);
+        if (on) { $('#actIcon').className = 'fas fa-location-dot'; $('#actHead').textContent = 'Virginia Beach'; tickClock(); }
+    }
+    setClock(true);
+    setInterval(tickClock, 1000);
+
     function renderPresence(d) {
         /* Lanyard sends an empty state when the user isn't monitored: keep the static card */
         if (!d || !d.discord_user) return;
@@ -301,7 +329,7 @@
         const card = $('#actCard'), head = $('#actHead'), icon = $('#actIcon'), title = $('#actTitle'), sub = $('#actSub');
         const wrap = $('#actArtWrap'), art = $('#actArt'), small = $('#actArtSmall'), prog = $('#actProg');
         let big = null, smallSrc = null;
-        spot = null; prog.hidden = true; card.classList.remove('idle');
+        spot = null; prog.hidden = true; setClock(false);
 
         if (d.listening_to_spotify && d.spotify) {
             const sp = d.spotify;
@@ -324,11 +352,7 @@
             big = assetUrl(act.application_id, act.assets && act.assets.large_image);
             smallSrc = assetUrl(act.application_id, act.assets && act.assets.small_image);
         } else {
-            icon.className = 'fab fa-discord';
-            head.textContent = 'No activity';
-            title.textContent = 'Nothing playing';
-            sub.textContent = '';
-            card.classList.add('idle');
+            setClock(true);
         }
         wrap.hidden = !big;
         if (big) art.src = big;
@@ -353,6 +377,67 @@
         });
         stage.addEventListener('pointerleave', () => { stage.classList.remove('hot'); pcard.style.transform = ''; });
     }
+
+    /* ════════════════ Stat card: cursor tilt + idle sway (about section) ════════════════ */
+    (function statTilt() {
+        const wrap = $('#statWrap'), card = $('#statCard'), sec = $('#about');
+        if (!wrap || !card || reduceMotion) return;
+        let x = 0, y = 0, hot = false, px = .5, py = .5, last = performance.now();
+        wrap.addEventListener('pointerenter', () => { hot = true; });
+        wrap.addEventListener('pointerleave', () => { hot = false; });
+        wrap.addEventListener('pointermove', e => {
+            const r = wrap.getBoundingClientRect();
+            px = (e.clientX - r.left) / r.width; py = (e.clientY - r.top) / r.height;
+            card.style.setProperty('--gx', (px * 100) + '%'); card.style.setProperty('--gy', (py * 100) + '%');
+        });
+        (function loop(now) {
+            requestAnimationFrame(loop);
+            const dt = Math.min(.05, (now - last) / 1000); last = now;
+            if (!sec.classList.contains('in-view')) return;
+            const tx = hot ? (.5 - py) * 32 : Math.sin(now / 1700) * 4;
+            const ty = hot ? (px - .5) * 20 : Math.sin(now / 2300) * 8;
+            const k = 1 - Math.exp(-dt * (hot ? 12 : 4));
+            x += (tx - x) * k; y += (ty - y) * k;
+            card.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
+        })(last);
+    })();
+
+    /* ════════════════ Cat that follows the cursor inside the profile card ════════════════ */
+    (function cat() {
+        const el = $('#cat'), home = $('#home');
+        if (!el) return;
+        const W = 56, H = 42;
+        let x = 0, y = 0, face = 1, px = null, py = null, idle = 0, state = '', ready = false, last = performance.now();
+        const rest = () => ({ x: pcard.offsetWidth - 118, y: -H + 8 });   /* sits on the top edge of the card */
+        const setState = s => { if (s !== state) { el.className = 'cat ' + s; state = s; } };
+        const place = () => { el.style.setProperty('--f', face); el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 54px)`; };
+        const aim = e => {
+            const r = stage.getBoundingClientRect(), k = pcard.offsetWidth / r.width;
+            px = (e.clientX - r.left) * k; py = (e.clientY - r.top) * k;
+        };
+        stage.addEventListener('pointermove', aim);
+        stage.addEventListener('pointerdown', aim);
+        stage.addEventListener('pointerleave', () => { px = py = null; });
+        if (reduceMotion) { const r = rest(); x = r.x; y = r.y; place(); setState('sit'); return; }
+        (function loop(now) {
+            requestAnimationFrame(loop);
+            const dt = Math.min(.05, (now - last) / 1000); last = now;
+            if (!document.body.classList.contains('entered') || !home.classList.contains('in-view')) return;
+            const cw = pcard.offsetWidth, ch = pcard.offsetHeight;
+            if (!ready) { const r = rest(); x = r.x; y = r.y; ready = true; place(); }
+            let tx, ty;
+            if (px !== null) {
+                const dx = px - (x + W / 2), dy = py - (y + H * .8), d = Math.hypot(dx, dy), stop = 52;
+                if (d > stop) { tx = x + dx * (1 - stop / d); ty = y + dy * (1 - stop / d); } else { tx = x; ty = y; }
+                if (Math.abs(dx) > 4) face = dx > 0 ? 1 : -1;
+            } else { const r = rest(); tx = r.x; ty = r.y; }
+            tx = Math.min(cw - W + 8, Math.max(-8, tx)); ty = Math.min(ch - H + 8, Math.max(-H + 8, ty));
+            const mx = tx - x, my = ty - y, dist = Math.hypot(mx, my), sp = Math.min(230, dist * 5);
+            if (dist > 1.5) { x += mx / dist * sp * dt; y += my / dist * sp * dt; if (px === null && Math.abs(mx) > 4) face = mx > 0 ? 1 : -1; }
+            if (sp > 16) { idle = 0; setState('walk'); } else { idle += dt; setState(idle > 7 ? 'sit sleep' : idle > .5 ? 'sit' : ''); }
+            place();
+        })(last);
+    })();
 
     (function presence() {
         let ws, beat;
