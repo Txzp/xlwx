@@ -224,45 +224,42 @@ body.entered .section.in-view .work.reveal {
 .act-title { font-size: .95rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act-sub { font-size: .85rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act-sub:empty { display: none; }
-.act.clock .act-title { font-family: var(--serif); font-size: 2.1rem; font-weight: 700; line-height: 1; letter-spacing: .01em; }
-.act.clock .act-sub { margin-top: .2rem; }
 .act-prog { display: flex; align-items: center; gap: .55rem; font-size: .72rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .act-prog .bar { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
 .act-prog .bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 4px; transition: width 1s linear; }
 
-.flex { justify-content: space-between; }
-.flex-top { display: flex; align-items: center; gap: .8rem; text-decoration: none; min-width: 0; }
-.flex-logo { flex: none; width: 52px; height: 52px; border-radius: 14px; display: block; }
-.flex-title { font-size: 1.05rem; font-weight: 700; color: #fff; }
-.flex-sub { font-size: .85rem; color: var(--ink-2); }
-.flex-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-    padding: .55rem 1rem; border-radius: 999px; background: #fff; color: #141416;
-    font-size: .82rem; font-weight: 600; text-decoration: none;
-    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+/* ── 3D clock: solid blocks that sway inside a recessed card ── */
+.pc-bio { margin-top: 1.1rem; font-size: 1.35rem; line-height: 1.3; color: var(--ink-2); transform: translateZ(28px); }
+.clock-card {
+    min-width: 0; display: grid; place-items: center; padding: 1.7rem 1rem; border-radius: 16px;
+    background: radial-gradient(120% 120% at 50% 0%, #202024, #0a0a0c 70%);
+    border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 2px 14px rgba(0,0,0,.7);
+    transform: translateZ(14px); perspective: 700px;   /* flat on purpose: the blocks must not cut through the card */
 }
-.flex-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,.2); }
-
-/* ── cat that follows the cursor inside the card (own drawing) ── */
-.cat { position: absolute; left: 0; top: 0; width: 56px; height: 42px; z-index: 5; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
-.cat-flip { width: 100%; height: 100%; transform: scaleX(var(--f, 1)); }
-.cat svg { display: block; overflow: visible; }
-.c-all { transition: transform .25s ease; }
-.c-leg, .c-tail, .c-eyes { transform-box: fill-box; }
-.c-leg { transform-origin: 50% 0; transition: opacity .2s; }
-.c-tail { transform-origin: 90% 100%; animation: wag 2.6s ease-in-out infinite; }
-.c-eyes { transform-origin: 50% 50%; animation: blinkeye 5s infinite; }
-.cat.walk .l1, .cat.walk .l4 { animation: step .34s ease-in-out infinite; }
-.cat.walk .l2, .cat.walk .l3 { animation: step .34s ease-in-out infinite reverse; }
-.cat.walk .c-all { animation: bobcat .34s ease-in-out infinite; }
-.cat.walk .c-tail { animation-duration: .7s; }
-.cat.sit .c-leg { opacity: 0; }
-.cat.sit .c-all { transform: translateY(6px); }
-.cat.sleep .c-eyes { animation: none; transform: scaleY(.12); }
-@keyframes step { 0%, 100% { transform: rotate(-30deg); } 50% { transform: rotate(30deg); } }
-@keyframes bobcat { 50% { transform: translateY(-1.5px); } }
-@keyframes wag { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
-@keyframes blinkeye { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.clock-card:has(+ [hidden]) { grid-column: 1 / -1; }
+.clock3d { --w: 40px; --h: 56px; --d: 18px; display: flex; align-items: center; gap: 8px; transform-style: preserve-3d; animation: sway 7s ease-in-out infinite; }
+.clock-card:has(+ [hidden]) .clock3d { --w: 62px; --h: 82px; --d: 28px; gap: 12px; }
+@keyframes sway { 0%, 100% { transform: rotateX(-14deg) rotateY(-24deg); } 50% { transform: rotateX(-8deg) rotateY(24deg); } }
+.block { position: relative; flex: none; width: var(--w); height: var(--h); transform-style: preserve-3d; }
+.f {
+    position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h);
+    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+    display: grid; place-items: center; font-style: normal; backface-visibility: hidden;
+    font-family: var(--sans); font-weight: 600; font-size: calc(var(--h) * .66); line-height: 1; color: #fff;
+    background: linear-gradient(170deg, #3a3a40, #1c1c20); border: 1px solid rgba(255,255,255,.16);
+}
+.front { transform: translateZ(calc(var(--d) / 2)); }
+.back { transform: rotateX(180deg) translateZ(calc(var(--d) / 2)); }
+.left, .right { width: var(--d); margin-left: calc(var(--d) / -2); background: #111114; }
+.left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.top, .bottom { height: var(--d); margin-top: calc(var(--d) / -2); }
+.top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: #6a6a72; }
+.bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #09090b; }
+.ampm .f { font-size: calc(var(--h) * .3); }
+.colon { display: flex; flex-direction: column; gap: 12px; }
+.colon i { width: 8px; height: 8px; border-radius: 2px; background: #fff; }
+.section:not(.in-view) .clock3d { animation-play-state: paused; }
 
 /* Pills (hero + skills) */
 .hero-pills, .pills { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -300,7 +297,7 @@ body.entered .section.in-view .work.reveal {
 .dc-name { font-size: 1.25rem; font-weight: 700; color: #fff; }
 .dc-status { font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-logo { font-size: 1.3rem; color: var(--ink-3); }
-/* ── stat card: real 3D (cursor tilt + idle sway, depth layers, light floating above the border) ── */
+/* ── stat card: real 3D (cursor tilt + idle sway, depth layers, light along the border) ── */
 .stat-wrap { perspective: 1000px; }
 .stat-card {
     position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 1.15rem .6rem;
@@ -315,14 +312,11 @@ body.entered .section.in-view .work.reveal {
     transform: translateZ(1px);
 }
 .stat-wrap:hover .stat-glare { opacity: 1; }
-/* light that travels around the whole card (uniform speed along the border).
-   Two copies at different depths: the crisp one floats above the card, a blurred bloom sits behind it. */
-.orbit { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; overflow: hidden; }
-.o-front { transform: translateZ(26px) scale(.974); filter: drop-shadow(0 0 4px rgba(255,255,255,.8)); }
-.o-back { transform: translateZ(-30px) scale(1.03); overflow: visible; filter: blur(7px); opacity: .85; }
-.o-back rect { stroke-width: 7; }
-.orbit rect { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; animation: orbit 5.5s linear infinite; }
-.orbit rect:nth-child(1) { stroke-dasharray: 30 70; stroke-opacity: .10; --f: 30; --t: -70; }
+/* light that travels along the border. Same plane as the card and clipped to its shape,
+   so it never sticks out when the card tilts */
+.orbit { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); border-radius: var(--radius); pointer-events: none; overflow: hidden; }
+.orbit rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 21px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; animation: orbit 5.5s linear infinite; }
+.orbit rect:nth-child(1) { stroke-dasharray: 30 70; stroke-opacity: .12; stroke-width: 6; --f: 30; --t: -70; }
 .orbit rect:nth-child(2) { stroke-dasharray: 15 85; stroke-opacity: .32; --f: 15; --t: -85; }
 .orbit rect:nth-child(3) { stroke-dasharray: 5 95; stroke-opacity: 1; --f: 5; --t: -95; }
 @keyframes orbit { from { stroke-dashoffset: var(--f); } to { stroke-dashoffset: var(--t); } }
@@ -394,6 +388,7 @@ body.entered .section.in-view .work.reveal.hot {
 ═══════════════════════════════════════════ */
 @media (max-width: 720px) {
     .pc-minis { grid-template-columns: 1fr; }
+    .clock-card:has(+ [hidden]) .clock3d { --w: 40px; --h: 56px; --d: 18px; gap: 8px; }
     .pcard { padding: 1.1rem; }
     .pc-head { gap: 1rem; }
     .duo { grid-template-columns: 1fr; }

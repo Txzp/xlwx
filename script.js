@@ -5,8 +5,6 @@
        CONFIG — edit your stuff here
     ════════════════════════════════════════════════ */
     const DISCORD_ID = '303188562168250369';
-    /* Put the AirFlex bot invite link here (the "Add bot" button) */
-    const AIRFLEX_INVITE = 'https://airflex.fun/';
 
     /* Works: badge = live | ended | sold | removed. link is optional. */
     const WORKS = [
@@ -16,6 +14,9 @@
         { title: 'AirFlex', kind: 'Discord Bot', badge: 'live', label: 'Live', icon: 'fas fa-star',
           desc: 'Rates your Discord profile: username (2c / 4c / OG), badges and avatar, with a live preview and a final score from 0 to 10.',
           tags: ['JavaScript', 'Node.js', 'discord.js', 'Canvas'], link: { url: 'https://www.airflex.fun/', text: 'Visit', icon: 'fas fa-arrow-up-right-from-square' } },
+        { title: 'Username Shop', kind: 'Usernames', badge: 'live', label: 'Selling', icon: 'fas fa-at',
+          desc: 'I also sell usernames for TikTok and Discord: 4 letters, 4 characters and other short names. Message me on Discord to see what is available.',
+          tags: ['TikTok', 'Discord'], link: { url: 'https://discord.com/users/303188562168250369', text: 'Message me', icon: 'fab fa-discord' } },
         { title: 'AirProtect', kind: 'Discord Bot', badge: 'private', label: 'No Public', icon: 'fas fa-shield-halved',
           desc: 'An all-in-one bot built to protect one specific server, 0km: anti-raid, welcome messages, boosts, commands, tickets and logs.',
           tags: ['JavaScript', 'Node.js', 'discord.js'] },
@@ -62,6 +63,8 @@
         'TypeScript': { dev: 'typescript/typescript-original.svg' },
         'Node.js': { dev: 'nodejs/nodejs-original.svg' },
         'discord.js': { fa: 'fab fa-discord' },
+        'TikTok': { fa: 'fab fa-tiktok' },
+        'Discord': { fa: 'fab fa-discord' },
         'Canvas': { fa: 'fas fa-palette' },
         'Python': { dev: 'python/python-original.svg' },
         '.exe': { fa: 'fab fa-windows' },
@@ -262,7 +265,6 @@
         : `${CDN}embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
     const decoUrl = u => { const a = u.avatar_decoration_data && u.avatar_decoration_data.asset; return a ? `${CDN}avatar-decoration-presets/${a}.png?size=160` : null; };
     const fmtT = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-    $('#addBot').href = AIRFLEX_INVITE;
 
     /* Spotify progress bar (ticks every second from Lanyard's timestamps) */
     let spot = null;
@@ -274,23 +276,32 @@
     }
     setInterval(tickSpotify, 1000);
 
-    /* Virginia Beach clock: shown in the activity card when there is nothing to show */
-    const TZ = 'America/New_York';
-    const fTime = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-    const fZone = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'long' });
-    let clockMode = true;
+    /* 3D clock (my local time). Each character is a solid block that spins when it changes */
+    const clockParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+    const clockEl = $('#clock3d');
+    let clockText = '';
+    const block = c => c === ':'
+        ? '<span class="colon"><i></i><i></i></span>'
+        : `<span class="block${c.length > 1 ? ' ampm' : ''}"><i class="f front">${c}</i><i class="f back">${c}</i><i class="f top"></i><i class="f bottom"></i><i class="f left"></i><i class="f right"></i></span>`;
     function tickClock() {
-        if (!clockMode) return;
-        const d = new Date(), z = fZone.formatToParts(d).find(p => p.type === 'timeZoneName');
-        $('#actTitle').textContent = fTime.format(d);
-        $('#actSub').textContent = z ? z.value : 'Eastern Time';
+        const p = {};
+        clockParts.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+        const chars = [...p.hour, ':', ...p.minute, p.dayPeriod], text = chars.join('|');
+        if (text === clockText) return;
+        const old = clockText.split('|');
+        clockText = text;
+        $('#clockCard').setAttribute('aria-label', `My local time: ${p.hour}:${p.minute} ${p.dayPeriod}`);
+        if (old.length !== chars.length) { clockEl.innerHTML = chars.map(block).join(''); return; }
+        chars.forEach((c, i) => {
+            if (c === old[i]) return;
+            const b = clockEl.children[i], set = () => $$('.front, .back', b).forEach(f => { f.textContent = c; });
+            if (reduceMotion) return set();
+            /* swap the digit while the block is edge-on */
+            b.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-360deg)' }], { duration: 900, easing: 'linear' });
+            setTimeout(set, 225);
+        });
     }
-    function setClock(on) {
-        clockMode = on;
-        $('#actCard').classList.toggle('clock', on);
-        if (on) { $('#actIcon').className = 'fas fa-location-dot'; $('#actHead').textContent = 'Virginia Beach'; tickClock(); }
-    }
-    setClock(true);
+    tickClock();
     setInterval(tickClock, 1000);
 
     function renderPresence(d) {
@@ -329,7 +340,8 @@
         const card = $('#actCard'), head = $('#actHead'), icon = $('#actIcon'), title = $('#actTitle'), sub = $('#actSub');
         const wrap = $('#actArtWrap'), art = $('#actArt'), small = $('#actArtSmall'), prog = $('#actProg');
         let big = null, smallSrc = null;
-        spot = null; prog.hidden = true; setClock(false);
+        spot = null; prog.hidden = true;
+        card.hidden = !act && !(d.listening_to_spotify && d.spotify);
 
         if (d.listening_to_spotify && d.spotify) {
             const sp = d.spotify;
@@ -351,8 +363,6 @@
             sub.textContent = act.state || '';
             big = assetUrl(act.application_id, act.assets && act.assets.large_image);
             smallSrc = assetUrl(act.application_id, act.assets && act.assets.small_image);
-        } else {
-            setClock(true);
         }
         wrap.hidden = !big;
         if (big) art.src = big;
@@ -399,43 +409,6 @@
             const k = 1 - Math.exp(-dt * (hot ? 12 : 4));
             x += (tx - x) * k; y += (ty - y) * k;
             card.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
-        })(last);
-    })();
-
-    /* ════════════════ Cat that follows the cursor inside the profile card ════════════════ */
-    (function cat() {
-        const el = $('#cat'), home = $('#home');
-        if (!el) return;
-        const W = 56, H = 42;
-        let x = 0, y = 0, face = 1, px = null, py = null, idle = 0, state = '', ready = false, last = performance.now();
-        const rest = () => ({ x: pcard.offsetWidth - 118, y: -H + 8 });   /* sits on the top edge of the card */
-        const setState = s => { if (s !== state) { el.className = 'cat ' + s; state = s; } };
-        const place = () => { el.style.setProperty('--f', face); el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 54px)`; };
-        const aim = e => {
-            const r = stage.getBoundingClientRect(), k = pcard.offsetWidth / r.width;
-            px = (e.clientX - r.left) * k; py = (e.clientY - r.top) * k;
-        };
-        stage.addEventListener('pointermove', aim);
-        stage.addEventListener('pointerdown', aim);
-        stage.addEventListener('pointerleave', () => { px = py = null; });
-        if (reduceMotion) { const r = rest(); x = r.x; y = r.y; place(); setState('sit'); return; }
-        (function loop(now) {
-            requestAnimationFrame(loop);
-            const dt = Math.min(.05, (now - last) / 1000); last = now;
-            if (!document.body.classList.contains('entered') || !home.classList.contains('in-view')) return;
-            const cw = pcard.offsetWidth, ch = pcard.offsetHeight;
-            if (!ready) { const r = rest(); x = r.x; y = r.y; ready = true; place(); }
-            let tx, ty;
-            if (px !== null) {
-                const dx = px - (x + W / 2), dy = py - (y + H * .8), d = Math.hypot(dx, dy), stop = 52;
-                if (d > stop) { tx = x + dx * (1 - stop / d); ty = y + dy * (1 - stop / d); } else { tx = x; ty = y; }
-                if (Math.abs(dx) > 4) face = dx > 0 ? 1 : -1;
-            } else { const r = rest(); tx = r.x; ty = r.y; }
-            tx = Math.min(cw - W + 8, Math.max(-8, tx)); ty = Math.min(ch - H + 8, Math.max(-H + 8, ty));
-            const mx = tx - x, my = ty - y, dist = Math.hypot(mx, my), sp = Math.min(230, dist * 5);
-            if (dist > 1.5) { x += mx / dist * sp * dt; y += my / dist * sp * dt; if (px === null && Math.abs(mx) > 4) face = mx > 0 ? 1 : -1; }
-            if (sp > 16) { idle = 0; setState('walk'); } else { idle += dt; setState(idle > 7 ? 'sit sleep' : idle > .5 ? 'sit' : ''); }
-            place();
         })(last);
     })();
 
