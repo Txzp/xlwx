@@ -273,30 +273,14 @@
     }
     setInterval(tickSpotify, 1000);
 
-    /* 3D clock (my local time). Each character is a solid block that spins when it changes */
-    const clockParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
-    const clockEl = $('#clock3d');
-    let clockText = '';
-    const block = c => c === ':'
-        ? '<span class="colon"><i></i><i></i></span>'
-        : `<span class="block${c.length > 1 ? ' ampm' : ''}"><i class="f front">${c}</i><i class="f back">${c}</i><i class="f top"></i><i class="f bottom"></i><i class="f left"></i><i class="f right"></i></span>`;
+    /* Time card (my local time) */
+    const fmt = o => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o });
+    const fTime = fmt({ hour: 'numeric', minute: '2-digit' }), fDate = fmt({ weekday: 'long', month: 'long', day: 'numeric' });
     function tickClock() {
-        const p = {};
-        clockParts.formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
-        const chars = [...p.hour, ':', ...p.minute, p.dayPeriod], text = chars.join('|');
-        if (text === clockText) return;
-        const old = clockText.split('|');
-        clockText = text;
-        $('#clockCard').setAttribute('aria-label', `My local time: ${p.hour}:${p.minute} ${p.dayPeriod}`);
-        if (old.length !== chars.length) { clockEl.innerHTML = chars.map(block).join(''); return; }
-        chars.forEach((c, i) => {
-            if (c === old[i]) return;
-            const b = clockEl.children[i], set = () => $$('.front, .back', b).forEach(f => { f.textContent = c; });
-            if (reduceMotion) return set();
-            /* swap the digit while the block is edge-on */
-            b.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-360deg)' }], { duration: 900, easing: 'linear' });
-            setTimeout(set, 225);
-        });
+        const d = new Date(), t = Object.fromEntries(fTime.formatToParts(d).map(p => [p.type, p.value]));
+        $('#timeNow').textContent = `${t.hour}:${t.minute}`;
+        $('#timeAp').textContent = t.dayPeriod.toLowerCase();
+        $('#timeDate').textContent = fDate.format(d).toLowerCase();
     }
     tickClock();
     setInterval(tickClock, 1000);

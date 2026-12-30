@@ -61,6 +61,11 @@
             <div class="stage reveal" id="stage">
                 <article class="pcard" id="pcard">
                     <span class="pc-glare" aria-hidden="true"></span>
+                    <svg class="orbit" aria-hidden="true" focusable="false">
+                        <rect pathLength="100"/>
+                        <rect pathLength="100"/>
+                        <rect pathLength="100"/>
+                    </svg>
                     <a class="pc-head" href="https://discord.com/users/303188562168250369" target="_blank" rel="noopener noreferrer" aria-label="Discord profile">
                         <div class="pc-avatar">
                             <img class="pc-av" id="pcAv" src="/avatar.jpg" alt="" draggable="false">
@@ -80,8 +85,9 @@
                     <p class="pc-bio serif">programmer. i make bots, websites and ai tools.</p>
 
                     <div class="pc-minis">
-                        <div class="clock-card" id="clockCard" role="img" aria-label="My local time">
-                            <div class="clock3d" id="clock3d" aria-hidden="true"></div>
+                        <div class="time-card">
+                            <p class="time-now serif"><span id="timeNow">--:--</span><small id="timeAp"></small></p>
+                            <p class="time-date" id="timeDate"></p>
                         </div>
                         <div class="mini act" id="actCard" hidden>
                             <p class="mini-head"><i class="fas fa-gamepad" id="actIcon"></i><span id="actHead"></span></p>

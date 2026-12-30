@@ -164,7 +164,7 @@ body.entered .section.in-view .work.reveal {
    1 — HERO (3D profile card)
 ═══════════════════════════════════════════ */
 .pcard [hidden] { display: none !important; }
-.stage { width: 100%; max-width: 680px; perspective: 1300px; }
+.stage { width: 100%; max-width: 600px; perspective: 1300px; }
 
 .pcard {
     position: relative; padding: 1.5rem; border-radius: 26px;
@@ -208,7 +208,7 @@ body.entered .section.in-view .work.reveal {
 .pc-status img { width: 18px; height: 18px; flex: none; }
 .pc-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.pc-minis { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.3rem; }
+.pc-minis { display: grid; transform-style: preserve-3d; gap: .8rem; margin-top: 1.3rem; }
 .mini {
     min-width: 0; display: flex; flex-direction: column; gap: .75rem; padding: .95rem;
     border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09);
@@ -229,38 +229,25 @@ body.entered .section.in-view .work.reveal {
 .act-prog .bar { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
 .act-prog .bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 4px; transition: width 1s linear; }
 
-/* ── 3D clock: solid blocks that sway inside a recessed card ── */
+/* ── bio + time card ── */
 .pc-bio { margin-top: 1.1rem; font-size: 1.35rem; line-height: 1.3; color: var(--ink-2); transform: translateZ(28px); }
-.clock-card {
-    min-width: 0; display: grid; place-items: center; padding: 1.7rem 1rem; border-radius: 16px;
-    background: radial-gradient(120% 120% at 50% 0%, #202024, #0a0a0c 70%);
-    border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 2px 14px rgba(0,0,0,.7);
-    transform: translateZ(14px); perspective: 700px;   /* flat on purpose: the blocks must not cut through the card */
+.time-card {
+    min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem;
+    padding: 1.1rem 1.4rem 1.35rem; border-radius: 18px;
+    background: linear-gradient(165deg, #2a2a2e, #131316 70%); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 24px 30px -18px #000;
+    transform-style: preserve-3d; transform: translateZ(34px);
 }
-.clock-card:has(+ [hidden]) { grid-column: 1 / -1; }
-.clock3d { --w: 40px; --h: 56px; --d: 18px; display: flex; align-items: center; gap: 8px; transform-style: preserve-3d; animation: sway 7s ease-in-out infinite; }
-.clock-card:has(+ [hidden]) .clock3d { --w: 62px; --h: 82px; --d: 28px; gap: 12px; }
-@keyframes sway { 0%, 100% { transform: rotateX(-14deg) rotateY(-24deg); } 50% { transform: rotateX(-8deg) rotateY(24deg); } }
-.block { position: relative; flex: none; width: var(--w); height: var(--h); transform-style: preserve-3d; }
-.f {
-    position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h);
-    margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
-    display: grid; place-items: center; font-style: normal; backface-visibility: hidden;
-    font-family: var(--sans); font-weight: 600; font-size: calc(var(--h) * .66); line-height: 1; color: #fff;
-    background: linear-gradient(170deg, #3a3a40, #1c1c20); border: 1px solid rgba(255,255,255,.16);
+/* 3D look made only with stacked shadows on the type */
+.time-now {
+    font-size: clamp(4rem, 15vw, 5.6rem); font-weight: 700; line-height: .85; white-space: nowrap; color: #fff;
+    font-variant-numeric: lining-nums tabular-nums; transform: translateZ(26px);
+    text-shadow: 0 1px 0 #cfcfd4, 0 2px 0 #aeaeb5, 0 3px 0 #8c8c94, 0 4px 0 #6b6b73, 0 5px 0 #4b4b52, 0 14px 20px rgba(0,0,0,.8);
 }
-.front { transform: translateZ(calc(var(--d) / 2)); }
-.back { transform: rotateX(180deg) translateZ(calc(var(--d) / 2)); }
-.left, .right { width: var(--d); margin-left: calc(var(--d) / -2); background: #111114; }
-.left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
-.right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
-.top, .bottom { height: var(--d); margin-top: calc(var(--d) / -2); }
-.top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: #6a6a72; }
-.bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #09090b; }
-.ampm .f { font-size: calc(var(--h) * .3); }
-.colon { display: flex; flex-direction: column; gap: 12px; }
-.colon i { width: 8px; height: 8px; border-radius: 2px; background: #fff; }
-.section:not(.in-view) .clock3d { animation-play-state: paused; }
+.time-now small { margin-left: .5rem; font-size: .3em; font-weight: 600; color: var(--ink-2); text-shadow: none; }
+.time-date { font-family: var(--serif); font-size: 1.2rem; color: var(--ink-2); transform: translateZ(14px); }
+.pcard .orbit { border-radius: 26px; }
+.pcard .orbit rect { rx: 25px; animation-duration: 8s; }
 
 /* Pills (hero + skills) */
 .hero-pills, .pills { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -388,8 +375,6 @@ body.entered .section.in-view .work.reveal.hot {
    RESPONSIVE
 ═══════════════════════════════════════════ */
 @media (max-width: 720px) {
-    .pc-minis { grid-template-columns: 1fr; }
-    .clock-card:has(+ [hidden]) .clock3d { --w: 40px; --h: 56px; --d: 18px; gap: 8px; }
     .pcard { padding: 1.1rem; }
     .pc-head { gap: 1rem; }
     .duo { grid-template-columns: 1fr; }
