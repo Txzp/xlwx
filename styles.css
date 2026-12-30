@@ -204,6 +204,7 @@ body.entered .section.in-view .work.reveal {
 .rpc-badges img:hover { transform: scale(1.25) translateY(-2px); }
 .pc-user { margin-top: .35rem; font-size: .92rem; color: var(--ink-3); }
 .pc-status { display: flex; align-items: center; gap: .4rem; margin-top: .2rem; font-size: .92rem; color: var(--ink-2); min-width: 0; }
+.pc-status:empty { display: none; }
 .pc-status img { width: 18px; height: 18px; flex: none; }
 .pc-status span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

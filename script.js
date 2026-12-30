@@ -249,12 +249,9 @@
         [1 << 18, 'Moderator Programs Alumni', 'fee1624003e2fee35cb398e125dc479b'],
         [1 << 22, 'Active Developer', '6bdc42827a38498929a4920da12695d9'],
     ];
-    const NITRO = ['Nitro', '2ba85e8026a8614b640c2837bcdfe21b'];
     function renderBadges(u) {
         const flags = u.public_flags || 0;
         const list = BADGES.filter(([bit]) => flags & bit).map(([, name, id]) => [name, id]);
-        /* Discord doesn't expose Nitro publicly; name styles / animated avatar are Nitro-only perks */
-        if (u.display_name_styles || (u.avatar && u.avatar.startsWith('a_'))) list.unshift(NITRO);
         $('#rpcBadges').innerHTML = list.map(([name, id]) => `<img src="${BADGE_ICON(id)}" alt="${esc(name)}" title="${esc(name)}" loading="lazy">`).join('');
     }
 
@@ -312,6 +309,7 @@
         const dot = $('#rpcDot');
         dot.className = 'rpc-dot ' + status;
         dot.title = STATUS_TEXT[status] || status;
+        dot.hidden = status === 'offline';
         renderBadges(u);
 
         /* avatar, decoration, display name, username */
@@ -331,7 +329,7 @@
                 ? `<img src="${CDN}emojis/${custom.emoji.id}.${custom.emoji.animated ? 'gif' : 'png'}?size=32" alt="">`
                 : `<span>${esc(custom.emoji.name || '')}</span>`;
         }
-        const text = custom && custom.state ? custom.state : (custom && custom.emoji ? '' : (STATUS_TEXT[status] || status));
+        const text = custom && custom.state ? custom.state : (status === 'offline' || (custom && custom.emoji) ? '' : (STATUS_TEXT[status] || status));
         if (text) st += `<span>${esc(text)}</span>`;
         $('#pcStatus').innerHTML = st;
 
